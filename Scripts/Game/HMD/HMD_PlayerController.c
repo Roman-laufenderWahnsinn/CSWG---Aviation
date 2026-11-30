@@ -1,43 +1,54 @@
 /*
-Helment Mounted Display Mod for the Combined Special Warfare Group
-Autohor: Roman Alexander "Trojan" Löwe
-This is on adjusted version form the original "HDTS - Helmet Display" Mod on stem workshop:
+Helmet Mounted Display Mod for the Combined Special Warfare Group
+Author: Roman Alexander "Trojan" Löwe
+Adjusted version from the original "HDTS - Helmet Display" Mod on Workshop:
 https://reforger.armaplatform.com/workshop/7BABD785CD00B3F6-HDTS-HelmetDisplay
-
-- Changed keybinds (to stay compatible with ACM) and reduced to 3
-- added options to dimm (0-10)
 */
 
-enum CSWG_HMD_Mode{
-	NAV,
+enum ECSWG_HMD_Mode
+{
+	NAV = 0,
 	DIM,
 	ATAK_SHOW_HIDE,
 	CTG_VANILLA_SHOW_HIDE
 }
 
-modded class SCR_PlayerController{
+modded class SCR_PlayerController
+{
 	protected static const string HMD_CONTEXT = "CSWG_HMD_Context";
 	protected static const string HMD_ACTION_MENU = "CSWG_HMD_Menu";
 	protected static const string HMD_ACTION_NEXT = "CSWG_HMD_Next";
 	protected static const string HMD_ACTION_OPTION = "CSWG_HMD_Option";
-	protected static const bool HMD_REQUIRE_HELMET = true;
-	protected static const float HMD_HINT_SECONDS = 4;
-	
-	protected ref HMD_Symbology ref_HMDsymbology;
-	protected ref HMD_FuelComputer ref_FuelComputer;
-	protected bool HMD_FuelComputerInitaliced = false;
-	protected bool HMD_Enabled = true;
-	protected bool HMD_InputReady;
-	protected int HMD_Brightness = 10;
-	protected string HMD_NavSelection;
-	protected int HMD_selectedOption = 0;
-	protected int HMD_markerDetail = 2;
-	
-	// option strings (so it is easier to give infos in hint)
-	protected ref array<string> markerDetailMode = {"No text on markers", "label only", "labeln and waypoint distance", "all label and distance"};
-	
 
-	override protected void OnInit(IEntity owner){
+	protected static const bool HMD_REQUIRE_HELMET = true;
+	protected static const float HMD_HINT_SECONDS = 4.0;
+
+	protected static const int HMD_BRIGHTNESS_MIN = 0;
+	protected static const int HMD_BRIGHTNESS_MAX = 10;
+	protected static const int HMD_MARKER_DETAIL_COUNT = 4;
+
+	protected ref HMD_Symbology m_HMDSymbology;
+	protected ref HMD_FuelComputer m_FuelComputer;
+	protected IEntity m_TrackedAircraft;
+
+	protected bool m_bHMDEnabled = true;
+	protected bool m_bInputInitialized;
+
+	protected int m_iBrightness = 10;
+	protected string m_sNavSelection;
+	protected int m_iSelectedMode = ECSWG_HMD_Mode.NAV;
+	protected int m_iMarkerDetail = 2;
+
+	protected ref array<string> m_aMarkerDetailLabels = {
+		"No text on markers",
+		"Label only",
+		"Label and waypoint distance",
+		"All labels and distance"
+	};
+
+	//------------------------------------------------------------------------------------------------
+	override protected void OnInit(IEntity owner)
+	{
 		super.OnInit(owner);
 
 		if (System.IsConsoleApp())
@@ -46,66 +57,89 @@ modded class SCR_PlayerController{
 		SetEventMask(EntityEvent.FRAME);
 	}
 
-	override protected void EOnFrame(IEntity owner, float timeSlice){
+	//------------------------------------------------------------------------------------------------
+	override protected void EOnFrame(IEntity owner, float timeSlice)
+	{
 		super.EOnFrame(owner, timeSlice);
 
 		if (GetGame().GetPlayerController() != this)
 			return;
 
-		HMD_Tick(timeSlice);
+		HMD_Update(timeSlice);
 	}
 
-	protected void HMD_Tick(float timeSlice){
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_Update(float timeSlice)
+	{
 		IEntity vehicle;
 		VehicleHelicopterSimulation sim;
 		IEntity character;
-		if (!HMD_FindAircraft(vehicle, sim, character)){
-			HMD_DestroyDisplay();
+
+		bool canUseHMD = HMD_FindAircraft(vehicle, sim, character) && !HMD_IsInGameMaster();
+		if (!canUseHMD)
+		{
+			HMD_TeardownSession();
 			return;
 		}
-		
-		if(IsPlayerInGameMaster()){
+
+		HMD_EnsureInputInitialized();
+		HMD_ActivateContext();
+
+		bool shouldShow = m_bHMDEnabled && (!HMD_REQUIRE_HELMET || HMD_HasHelmet(character));
+		if (!shouldShow)
+		{
 			HMD_DestroyDisplay();
 			return;
 		}
 
-		HMD_InitInput();
-		if (HMD_InputReady)
-			GetGame().GetInputManager().ActivateContext(HMD_CONTEXT);
-
-		bool show = HMD_Enabled && (!HMD_REQUIRE_HELMET || HMD_HasHelmet(character));
-		if (!show){
-			HMD_DestroyDisplay();
-			return;
+		if (m_TrackedAircraft != vehicle)
+		{
+			m_TrackedAircraft = vehicle;
+			m_FuelComputer = new HMD_FuelComputer(vehicle);
+		}
+		else if (!m_FuelComputer)
+		{
+			m_FuelComputer = new HMD_FuelComputer(vehicle);
 		}
 
-		if (!ref_HMDsymbology){
-			ref_HMDsymbology = new HMD_Symbology();
-			if (!ref_HMDsymbology.IsValid()){
-				ref_HMDsymbology = null;
+		if (!m_HMDSymbology)
+		{
+			HMD_Symbology symbology = new HMD_Symbology();
+			if (!symbology.IsValid())
 				return;
-			}
 
-			ref_HMDsymbology.SetBrightness(HMD_Brightness);
-			ref_HMDsymbology.SetNavSelection(HMD_NavSelection);
-		}
-		if(!HMD_FuelComputerInitaliced){
-			ref_FuelComputer = new HMD_FuelComputer(vehicle);
-			HMD_FuelComputerInitaliced = true;
+			m_HMDSymbology = symbology;
+			m_HMDSymbology.SetBrightness(m_iBrightness);
+			m_HMDSymbology.SetNavSelection(m_sNavSelection);
+			m_HMDSymbology.SetMarkerDetailSetting(m_iMarkerDetail);
 		}
 
-		ref_HMDsymbology.Update(vehicle, sim, timeSlice, ref_FuelComputer);
+		m_HMDSymbology.Update(vehicle, sim, timeSlice, m_FuelComputer);
 	}
 
-	protected void HMD_DestroyDisplay(){
-		if (!ref_HMDsymbology)
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_TeardownSession()
+	{
+		HMD_DestroyDisplay();
+		m_FuelComputer = null;
+		m_TrackedAircraft = null;
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_DestroyDisplay()
+	{
+		if (!m_HMDSymbology)
 			return;
 
-		ref_HMDsymbology.Destroy();
-		ref_HMDsymbology = null;
+		m_HMDSymbology.Destroy();
+		m_HMDSymbology = null;
 	}
 
-	protected bool HMD_FindAircraft(out IEntity vehicle, out VehicleHelicopterSimulation sim, out IEntity character){
+	//------------------------------------------------------------------------------------------------
+	protected bool HMD_FindAircraft(out IEntity vehicle, out VehicleHelicopterSimulation sim, out IEntity character)
+	{
+		vehicle = null;
+		sim = null;
 		character = GetControlledEntity();
 		if (!character)
 			return false;
@@ -126,7 +160,9 @@ modded class SCR_PlayerController{
 		return sim != null;
 	}
 
-	protected bool HMD_HasHelmet(IEntity character){
+	//------------------------------------------------------------------------------------------------
+	protected bool HMD_HasHelmet(IEntity character)
+	{
 		if (!character)
 			return false;
 
@@ -137,90 +173,152 @@ modded class SCR_PlayerController{
 		return loadout.GetClothFromArea(LoadoutHeadCoverArea) != null;
 	}
 
-	protected void HMD_InitInput(){
-		if (HMD_InputReady)
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_EnsureInputInitialized()
+	{
+		if (m_bInputInitialized)
 			return;
 
 		InputManager inputManager = GetGame().GetInputManager();
 		if (!inputManager)
 			return;
 
-		inputManager.AddActionListener(HMD_ACTION_MENU, EActionTrigger.DOWN, HMD_OnMenu);
-		inputManager.AddActionListener(HMD_ACTION_NEXT, EActionTrigger.DOWN, HMD_OnNext);
-		inputManager.AddActionListener(HMD_ACTION_OPTION, EActionTrigger.DOWN, HMD_OnOption);
-		HMD_InputReady = true;
+		inputManager.AddActionListener(HMD_ACTION_MENU, EActionTrigger.DOWN, HMD_OnMenuAction);
+		inputManager.AddActionListener(HMD_ACTION_NEXT, EActionTrigger.DOWN, HMD_OnNextAction);
+		inputManager.AddActionListener(HMD_ACTION_OPTION, EActionTrigger.DOWN, HMD_OnOptionAction);
+		m_bInputInitialized = true;
 	}
 
-	protected void HMD_OnMenu(){
-		HMD_selectedOption = (HMD_selectedOption + 1) % 4;
-		if(HMD_selectedOption == CSWG_HMD_Mode.NAV){
-			HMD_Hint("Naviagation\nNUM7 - next: dimming\nNUM1 - cycle details\nNUM3 - select next for navigation", "HMD");
-			// most likley will use NUM1 to switch NAV modes, like only wp, only jtac placed and so on, to give quick access to filtering
-			ref_HMDsymbology.SetOptionModeInfo("");
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_ActivateContext()
+	{
+		InputManager inputManager = GetGame().GetInputManager();
+		if (!inputManager)
 			return;
-		}
-		if(HMD_selectedOption == CSWG_HMD_Mode.DIM){
-			HMD_Hint("Dimming\nNUM7 - next: ATAK show/hide\nNUM1 - dimmer/disable HUD\nNUM3 - brighter HUD", "HMD");
-			ref_HMDsymbology.SetOptionModeInfo("dimming");
-			return;
-		}
-		if(HMD_selectedOption == CSWG_HMD_Mode.ATAK_SHOW_HIDE){
-			HMD_Hint("ATAK show/hide\nNUM7 - next: Map and CTG show/hide\nNUM1 - show/hide waypoints\nNUM3 - show/hide markers", "HMD");
-			ref_HMDsymbology.SetOptionModeInfo("atak show/hide");
-			return;
-		}
-		if(HMD_selectedOption == CSWG_HMD_Mode.CTG_VANILLA_SHOW_HIDE){
-			HMD_Hint("Map and CTG show/hide\nNUM7 - next:Naviagtion\nNUM1 - show/hide map markers HUD\nNUM3 - show/hide CTG markers", "ATAK WP view range");
-			ref_HMDsymbology.SetOptionModeInfo("map+ctg show/hide");
-			return;
-		}
+
+		inputManager.ActivateContext(HMD_CONTEXT);
 	}
 
-	protected void HMD_OnNext(){
-		if(HMD_selectedOption == CSWG_HMD_Mode.NAV){
-			ref_HMDsymbology.CycleNav();
-			HMD_Hint(ref_HMDsymbology.GetNavSelectionText(), "Nav/Mark selected");
-			return;
-		}
-		if(HMD_selectedOption == CSWG_HMD_Mode.DIM){
-			HMD_Brightness++;
-			if(HMD_Brightness > 10){
-				HMD_Brightness = 10;
-				return;
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_OnMenuAction()
+	{
+		m_iSelectedMode = (m_iSelectedMode + 1) % 2;
+
+		switch (m_iSelectedMode)
+		{
+			case ECSWG_HMD_Mode.NAV:
+			{
+				HMD_ShowHint("Navigation\nNUM7 - next: dimming\nNUM1 - cycle marker details\nNUM3 - select next nav target", "HMD");
+				if (m_HMDSymbology)
+					m_HMDSymbology.SetOptionModeInfo("");
+				break;
 			}
-			ref_HMDsymbology.SetBrightness(HMD_Brightness);
-			return;
-		}
-	}
-
-	protected void HMD_OnOption(){
-		if(HMD_selectedOption == CSWG_HMD_Mode.NAV){
-			HMD_markerDetail = (HMD_markerDetail + 1) % 4;
-			ref_HMDsymbology.SetMarkerDeatailSetting(HMD_markerDetail);
-			HMD_Hint(markerDetailMode[HMD_markerDetail], "Marker details setting");
-			return;
-		}
-		if(HMD_selectedOption == CSWG_HMD_Mode.DIM){
-			HMD_Brightness--;
-			if(HMD_Brightness < 0){
-				HMD_Brightness = 0;
-				return;
+			case ECSWG_HMD_Mode.DIM:
+			{
+				HMD_ShowHint("Dimming\nNUM7 - next: ATAK show/hide\nNUM1 - brighter HUD\nNUM3 - dimmer/disable HUD", "HMD");
+				if (m_HMDSymbology)
+					m_HMDSymbology.SetOptionModeInfo("dimming");
+				break;
 			}
-			ref_HMDsymbology.SetBrightness(HMD_Brightness);
-			return;
+			case ECSWG_HMD_Mode.ATAK_SHOW_HIDE:
+			{
+				HMD_ShowHint("ATAK show/hide (WIP)\nNUM7 - next: Map and CTG show/hide\nNUM1 - show/hide waypoints\nNUM3 - show/hide markers", "HMD");
+				if (m_HMDSymbology)
+					m_HMDSymbology.SetOptionModeInfo("atak show/hide");
+				break;
+			}
+			case ECSWG_HMD_Mode.CTG_VANILLA_SHOW_HIDE:
+			{
+				HMD_ShowHint("Map and CTG show/hide (WIP)\nNUM7 - next: Navigation\nNUM1 - show/hide map markers HUD\nNUM3 - show/hide CTG markers", "HMD");
+				if (m_HMDSymbology)
+					m_HMDSymbology.SetOptionModeInfo("map+ctg show/hide");
+				break;
+			}
 		}
-		
 	}
 
-	protected void HMD_Hint(string text, string title){
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_OnNextAction()
+	{
+		if (!m_HMDSymbology)
+			return;
+
+		switch (m_iSelectedMode)
+		{
+			case ECSWG_HMD_Mode.NAV:
+			{
+				m_HMDSymbology.CycleNav();
+				HMD_ShowHint(m_HMDSymbology.GetNavSelectionText(), "Nav/Mark selected");
+				break;
+			}
+			case ECSWG_HMD_Mode.DIM:
+			{
+				HMD_AdjustBrightness(1);
+				break;
+			}
+			case ECSWG_HMD_Mode.ATAK_SHOW_HIDE:
+			case ECSWG_HMD_Mode.CTG_VANILLA_SHOW_HIDE:
+			{
+				// Platzhalter: hier folgt später die Logik für Option 1 (Next)
+				break;
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_OnOptionAction()
+	{
+		if (!m_HMDSymbology)
+			return;
+
+		switch (m_iSelectedMode)
+		{
+			case ECSWG_HMD_Mode.NAV:
+			{
+				m_iMarkerDetail = (m_iMarkerDetail + 1) % HMD_MARKER_DETAIL_COUNT;
+				m_HMDSymbology.SetMarkerDetailSetting(m_iMarkerDetail);
+				HMD_ShowHint(m_aMarkerDetailLabels[m_iMarkerDetail], "Marker details setting");
+				break;
+			}
+			case ECSWG_HMD_Mode.DIM:
+			{
+				HMD_AdjustBrightness(-1);
+				break;
+			}
+			case ECSWG_HMD_Mode.ATAK_SHOW_HIDE:
+			case ECSWG_HMD_Mode.CTG_VANILLA_SHOW_HIDE:
+			{
+				// Platzhalter: hier folgt später die Logik für Option 2 (Option)
+				break;
+			}
+		}
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_AdjustBrightness(int delta)
+	{
+		int nextBrightness = Math.Clamp(m_iBrightness + delta, HMD_BRIGHTNESS_MIN, HMD_BRIGHTNESS_MAX);
+		if (nextBrightness == m_iBrightness)
+			return;
+
+		m_iBrightness = nextBrightness;
+		if (m_HMDSymbology)
+			m_HMDSymbology.SetBrightness(m_iBrightness);
+	}
+
+	//------------------------------------------------------------------------------------------------
+	protected void HMD_ShowHint(string text, string title)
+	{
 		SCR_HintManagerComponent.ShowCustomHint(text, title, HMD_HINT_SECONDS);
 	}
-	
-	protected bool IsPlayerInGameMaster(){
-	    SCR_EditorManagerEntity editorManager = SCR_EditorManagerEntity.GetInstance();
-    	if (!editorManager)
-        	return false;
 
-    	return editorManager.IsOpened();
+	//------------------------------------------------------------------------------------------------
+	protected bool HMD_IsInGameMaster()
+	{
+		SCR_EditorManagerEntity editorManager = SCR_EditorManagerEntity.GetInstance();
+		if (!editorManager)
+			return false;
+
+		return editorManager.IsOpened();
 	}
 }

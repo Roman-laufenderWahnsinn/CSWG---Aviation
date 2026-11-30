@@ -10,7 +10,8 @@ https://reforger.armaplatform.com/workshop/7BABD785CD00B3F6-HDTS-HelmetDisplay
 enum HMD_ETargetKind{
 	TARGET,		//!< Designated target (laser spot etc.): diamond, green blinking when matched, amber otherwise; drives the target line
 	WAYPOINT,	//!< Navigation waypoint: box, provider colour; the primary one drives the nav line
-	MARKER		//!< Map marker: small box, provider colour (affiliation); decluttered first
+	MARKER,		//!< Map marker: small box, provider colour (affiliation); decluttered first
+	CCIP
 }
 
 //! One symbol to draw. Filled by providers, consumed by HMD_Symbology.

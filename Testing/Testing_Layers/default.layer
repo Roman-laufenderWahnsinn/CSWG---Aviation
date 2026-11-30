@@ -34,10 +34,19 @@ PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/Perc
 SCR_GameModeEditor GameMode_Editor_Full : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
  coords 6120.51 157.4 6278.017
 }
-GenericEntity : "{7FA7B446CC6200C7}Prefabs/Items/Equipment/Patches/Kagwerks_01.et" {
- coords 6111.92 157.609 6279.387
+$grp GenericEntity : "{7FA7B446CC6200C7}Prefabs/Items/Equipment/Patches/Kagwerks_01.et" {
+ {
+  coords 6111.92 157.609 6279.387
+ }
+ {
+  coords 6078.318 158.528 6296.808
+ }
 }
 Vehicle MH6_Black_Bench1 : "{96757B0A8AC345BB}Prefabs/Vehicles/Helicopters/MH6/Black/MH6_Black_Bench.et" {
  coords 6108.68 157.699 6279.521
  angles 0 0 0
+}
+Vehicle MH6_Black_Armed1 : "{BF82F2731215F845}Prefabs/Vehicles/Helicopters/MH6/Black/MH6_Black_Armed.et" {
+ coords 6077.139 158.624 6294.586
+ angles 0.717 -60 -1.982
 }
