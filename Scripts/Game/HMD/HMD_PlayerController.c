@@ -215,7 +215,7 @@ modded class SCR_PlayerController
 			}
 			case ECSWG_HMD_Mode.DIM:
 			{
-				HMD_ShowHint("Dimming\nNUM7 - next: ATAK show/hide\nNUM1 - brighter HUD\nNUM3 - dimmer/disable HUD", "HMD");
+				HMD_ShowHint("Dimming\nNUM7 - next: Navigation\nNUM1 - brighter HUD\nNUM3 - dimmer/disable HUD", "HMD"); // tmp reduced to only Nav and Dim
 				if (m_HMDSymbology)
 					m_HMDSymbology.SetOptionModeInfo("dimming");
 				break;
