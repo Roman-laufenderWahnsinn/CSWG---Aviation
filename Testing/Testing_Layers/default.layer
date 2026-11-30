@@ -34,6 +34,10 @@ PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/Perc
 SCR_GameModeEditor GameMode_Editor_Full : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
  coords 6120.51 157.4 6278.017
 }
+Vehicle SOAR_Black_DAP1 : "{6ACF5A00F1C00088}Prefabs/Vehicles/Helicopters/SOAR/Black/SOAR_Black_DAP.et" {
+ coords 6068.877 157.927 6278.365
+ angles -1.427 -59.928 -2.892
+}
 $grp GenericEntity : "{7FA7B446CC6200C7}Prefabs/Items/Equipment/Patches/Kagwerks_01.et" {
  {
   coords 6111.92 157.609 6279.387

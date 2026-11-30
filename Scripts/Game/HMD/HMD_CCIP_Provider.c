@@ -150,6 +150,26 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 		if (selectedIndices.IsEmpty())
 			return;
 
+		array<int> effectiveIndices = {};
+		string vehName = vehicle.GetName();
+		for (int s = 0; s < selectedIndices.Count(); s++)
+		{
+			int rawIdx = selectedIndices[s];
+			int mappedIdx = rawIdx;
+
+			// SOAR_Black_DAP1 meldet innere Waffenstationen als 0/1 statt Slot-Index 4/5
+			if (vehName == "SOAR_Black_DAP1")
+			{
+				if (rawIdx == 0)
+					mappedIdx = 4;
+				else if (rawIdx == 1)
+					mappedIdx = 5;
+			}
+
+			if (!effectiveIndices.Contains(mappedIdx))
+				effectiveIndices.Insert(mappedIdx);
+		}
+
 		array<WeaponSlotComponent> slots = {};
 		CollectWeaponSlots(fireModeMgr.GetOwner(), slots);
 
@@ -159,7 +179,7 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 				continue;
 
 			int slotIdx = slot.GetWeaponSlotIndex();
-			if (!selectedIndices.Contains(slotIdx))
+			if (!effectiveIndices.Contains(slotIdx))
 				continue;
 
 			IEntity wpnEntity = slot.GetWeaponEntity();
