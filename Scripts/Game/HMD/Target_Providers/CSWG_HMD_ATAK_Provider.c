@@ -6,7 +6,7 @@ https://reforger.armaplatform.com/workshop/726928F28403C181-HDTS-KovaxATAKcomp
 
 */
 
-class HMD_ATAK_Provider : HMD_TargetProvider{
+class CSWG_HMD_ATAK_Provider : CSWG_CSWG_HMD_TargetProvider{
 	protected static const string SOURCE_MARKER = "MRK";
 	protected static const string SOURCE_WAYPOINT = "WPT";
 	//! Markers further away than this are not reported at all (the display declutters nearer still)
@@ -15,7 +15,7 @@ class HMD_ATAK_Provider : HMD_TargetProvider{
 	protected static int s_iNextLogMs;
 
 	//------------------------------------------------------------------------------------------------
-	override void GetTargets(notnull IEntity vehicle, notnull array<ref HMD_Target> outTargets){
+	override void GetTargets(notnull IEntity vehicle, notnull array<ref CSWG_HMD_Target> outTargets){
 		BaseWorld world = vehicle.GetWorld();
 		if (!world)
 			return;
@@ -43,7 +43,7 @@ class HMD_ATAK_Provider : HMD_TargetProvider{
 
 	//------------------------------------------------------------------------------------------------
 	//! Own waypoints ("WP3") and the ones faction members shared ("WP2 Razgriz")
-	protected void AddWaypoints(notnull BaseWorld world, vector ownPos, notnull array<ref HMD_Target> outTargets){
+	protected void AddWaypoints(notnull BaseWorld world, vector ownPos, notnull array<ref CSWG_HMD_Target> outTargets){
 		int count = GAZ_WaypointController.Count();
 		if (count == 0)
 			return;
@@ -55,8 +55,8 @@ class HMD_ATAK_Provider : HMD_TargetProvider{
 			if (!entry)
 				continue;
 
-			HMD_Target target = new HMD_Target();
-			target.targetKind = HMD_ETargetKind.WAYPOINT;
+			CSWG_HMD_Target target = new CSWG_HMD_Target();
+			target.targetKind = CSWG_HMD_ETargetKind.WAYPOINT;
 			target.vectorPosition = Vector(entry.m_fWorldX, world.GetSurfaceY(entry.m_fWorldX, entry.m_fWorldZ), entry.m_fWorldZ);
 			target.targetSource = SOURCE_WAYPOINT;
 			target.color = GAZ_PlayerMarkerPalette.Get(entry.m_iColorIdx);
@@ -87,7 +87,7 @@ class HMD_ATAK_Provider : HMD_TargetProvider{
 	//------------------------------------------------------------------------------------------------
 	//! User-placed ATAK markers. The server only sends a faction its own markers, so the local
 	//! list is already what this pilot may see.
-	protected void AddMarkers(notnull BaseWorld world, vector ownPos, notnull array<ref HMD_Target> outTargets){
+	protected void AddMarkers(notnull BaseWorld world, vector ownPos, notnull array<ref CSWG_HMD_Target> outTargets){
 		GAZ_MarkerManagerComponent manager = GAZ_MarkerManagerComponent.GetInstance();
 		if (!manager)
 			return;
@@ -112,8 +112,8 @@ class HMD_ATAK_Provider : HMD_TargetProvider{
 			if (label.IsEmpty())
 				label = sidc.Label();
 
-			HMD_Target target = new HMD_Target();
-			target.targetKind = HMD_ETargetKind.MARKER;
+			CSWG_HMD_Target target = new CSWG_HMD_Target();
+			target.targetKind = CSWG_HMD_ETargetKind.MARKER;
 			target.vectorPosition = Vector(marker.m_fWorldX, world.GetSurfaceY(marker.m_fWorldX, marker.m_fWorldZ), marker.m_fWorldZ);
 			target.targetSource = SOURCE_MARKER;
 			label.ToUpper();
@@ -134,6 +134,6 @@ class HMD_ATAK_Provider : HMD_TargetProvider{
 modded class SCR_PlayerController{
 	override protected void OnInit(IEntity owner){
 		super.OnInit(owner);
-		HMD_TargetRegistry.Register(new HMD_ATAK_Provider());
+		CSWG_HMD_TargetRegistry.Register(new CSWG_HMD_ATAK_Provider());
 	}
 }

@@ -5,7 +5,7 @@ Adjusted version from the original "HDTS - Helmet Display" Mod on Workshop:
 https://reforger.armaplatform.com/workshop/7BABD785CD00B3F6-HDTS-HelmetDisplay
 */
 
-class HMD_Symbology : Managed
+class CSWG_HMD_Symbology : Managed
 {
 	protected static const ResourceName LAYOUT = "{61CE74373672265E}UI/Layouts/HUD/CSWG_HMD.layout";
 	protected static const ResourceName FPV_TEXTURE = "{621A8E584823A7CA}UI/Textures/HUD/VelocityMarker-100_atlas.edds";
@@ -69,8 +69,8 @@ class HMD_Symbology : Managed
 	protected ref array<TextWidget> m_aTargetLabels = {};
 	protected TextWidget m_txtNavLine;
 
-	protected ref array<ref HMD_Target> m_aTargets = {};
-	protected ref array<ref HMD_Target> m_aTargetsOrdered = {};
+	protected ref array<ref CSWG_HMD_Target> m_aTargets = {};
+	protected ref array<ref CSWG_HMD_Target> m_aTargetsOrdered = {};
 
 	protected float m_fTargetBlinkClock;
 	protected float m_fDebugTargetClock;
@@ -106,7 +106,7 @@ class HMD_Symbology : Managed
 	protected int m_iMarkerDetail = 2;
 
 	//------------------------------------------------------------------------------------------------
-	void HMD_Symbology()
+	void CSWG_HMD_Symbology()
 	{
 		WorkspaceWidget workspace = GetGame().GetWorkspace();
 		if (!workspace)
@@ -232,7 +232,7 @@ class HMD_Symbology : Managed
 	}
 
 	//------------------------------------------------------------------------------------------------
-	static string NavKey(notnull HMD_Target target)
+	static string NavKey(notnull CSWG_HMD_Target target)
 	{
 		vector p = target.vectorPosition;
 		return target.targetSource + "|" + target.labelName + "|" + Math.Round(p[0]).ToString() + "/" + Math.Round(p[2]).ToString();
@@ -395,7 +395,7 @@ class HMD_Symbology : Managed
 	}
 
 	//------------------------------------------------------------------------------------------------
-	void Update(notnull IEntity vehicle, notnull VehicleHelicopterSimulation sim, float timeSlice, HMD_FuelComputer fuelComputer)
+	void Update(notnull IEntity vehicle, notnull VehicleHelicopterSimulation sim, float timeSlice, CSWG_HMD_FuelComputer fuelComputer)
 	{
 		if (!m_wRoot)
 			return;
@@ -648,8 +648,8 @@ class HMD_Symbology : Managed
 	protected void UpdateTargets(notnull IEntity vehicle, float ownHeading, float groundKt, float timeSlice)
 	{
 		int count = 0;
-		if (HMD_TargetRegistry.Count() > 0)
-			count = HMD_TargetRegistry.Collect(vehicle, m_aTargets);
+		if (CSWG_HMD_TargetRegistry.Count() > 0)
+			count = CSWG_HMD_TargetRegistry.Collect(vehicle, m_aTargets);
 
 		m_fTargetBlinkClock += timeSlice;
 		if (m_fTargetBlinkClock > TARGET_BLINK_PERIOD)
@@ -660,7 +660,7 @@ class HMD_Symbology : Managed
 		if (m_fDebugTargetClock > 5)
 		{
 			m_fDebugTargetClock = 0;
-			Print(string.Format("[HDTS] targets: providers=%1 collected=%2 camera=%3", HMD_TargetRegistry.Count(), count, m_bCameraValid.ToString()), LogLevel.NORMAL);
+			Print(string.Format("[HDTS] targets: providers=%1 collected=%2 camera=%3", CSWG_HMD_TargetRegistry.Count(), count, m_bCameraValid.ToString()), LogLevel.NORMAL);
 		}
 
 		if (count == 0 || !m_bCameraValid)
@@ -674,20 +674,20 @@ class HMD_Symbology : Managed
 		bool showWaypoints = true;
 
 		m_aTargetsOrdered.Clear();
-		HMD_Target primaryWaypoint;
+		CSWG_HMD_Target primaryWaypoint;
 
-		foreach (HMD_Target target : m_aTargets)
+		foreach (CSWG_HMD_Target target : m_aTargets)
 		{
 			if (!target)
 				continue;
 
 			target.filterRange = vector.Distance(ownPos, target.vectorPosition);
-			if (target.targetKind == HMD_ETargetKind.MARKER && target.filterRange > MARKER_RANGE_FULL)
+			if (target.targetKind == CSWG_HMD_ETargetKind.MARKER && target.filterRange > MARKER_RANGE_FULL)
 				continue;
-			if (target.targetKind == HMD_ETargetKind.WAYPOINT && !showWaypoints)
+			if (target.targetKind == CSWG_HMD_ETargetKind.WAYPOINT && !showWaypoints)
 				continue;
 
-			if (target.isPrimary && target.targetKind == HMD_ETargetKind.WAYPOINT && !primaryWaypoint)
+			if (target.isPrimary && target.targetKind == CSWG_HMD_ETargetKind.WAYPOINT && !primaryWaypoint)
 				primaryWaypoint = target;
 
 			int index = m_aTargetsOrdered.Count();
@@ -697,10 +697,10 @@ class HMD_Symbology : Managed
 		}
 
 		m_aNavKeys.Clear();
-		HMD_Target selected;
-		foreach (HMD_Target candidate : m_aTargetsOrdered)
+		CSWG_HMD_Target selected;
+		foreach (CSWG_HMD_Target candidate : m_aTargetsOrdered)
 		{
-			if (candidate.targetKind != HMD_ETargetKind.WAYPOINT)
+			if (candidate.targetKind != CSWG_HMD_ETargetKind.WAYPOINT)
 				continue;
 
 			string key = NavKey(candidate);
@@ -722,9 +722,9 @@ class HMD_Symbology : Managed
 
 		if (!primaryWaypoint)
 		{
-			foreach (HMD_Target candidate : m_aTargetsOrdered)
+			foreach (CSWG_HMD_Target candidate : m_aTargetsOrdered)
 			{
-				if (candidate.targetKind == HMD_ETargetKind.WAYPOINT)
+				if (candidate.targetKind == CSWG_HMD_ETargetKind.WAYPOINT)
 				{
 					primaryWaypoint = candidate;
 					break;
@@ -734,9 +734,9 @@ class HMD_Symbology : Managed
 
 		int shown = 0;
 		int ccipIdx = 0;
-		foreach (HMD_Target target : m_aTargetsOrdered)
+		foreach (CSWG_HMD_Target target : m_aTargetsOrdered)
 		{
-			bool isCCIP = (target.targetKind == HMD_ETargetKind.CCIP);
+			bool isCCIP = (target.targetKind == CSWG_HMD_ETargetKind.CCIP);
 			int slotIdx = -1;
 
 			if (isCCIP)
@@ -788,7 +788,7 @@ class HMD_Symbology : Managed
 				if (!color)
 					color = m_cTargetMatched;
 			}
-			else if (target.targetKind == HMD_ETargetKind.TARGET)
+			else if (target.targetKind == CSWG_HMD_ETargetKind.TARGET)
 			{
 				blink = target.codeMatched;
 				if (!color)
@@ -799,7 +799,7 @@ class HMD_Symbology : Managed
 						color = m_cTargetOther;
 				}
 			}
-			else if (target.targetKind == HMD_ETargetKind.WAYPOINT)
+			else if (target.targetKind == CSWG_HMD_ETargetKind.WAYPOINT)
 			{
 				defaultRotation = 0;
 				if (!color)
@@ -836,7 +836,7 @@ class HMD_Symbology : Managed
 			}
 			else if (m_iMarkerDetail == 2)
 			{
-				if (target.targetKind == HMD_ETargetKind.WAYPOINT)
+				if (target.targetKind == CSWG_HMD_ETargetKind.WAYPOINT)
 					label.SetText(target.labelName + "  " + FormatRange(target.filterRange));
 				else
 					label.SetText(target.labelName + "  ");
@@ -898,10 +898,10 @@ class HMD_Symbology : Managed
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected static int CompareTargets(notnull HMD_Target a, notnull HMD_Target b)
+	protected static int CompareTargets(notnull CSWG_HMD_Target a, notnull CSWG_HMD_Target b)
 	{
-		bool aIsCCIP = (a && a.targetKind == HMD_ETargetKind.CCIP);
-		bool bIsCCIP = (b && b.targetKind == HMD_ETargetKind.CCIP);
+		bool aIsCCIP = (a && a.targetKind == CSWG_HMD_ETargetKind.CCIP);
+		bool bIsCCIP = (b && b.targetKind == CSWG_HMD_ETargetKind.CCIP);
 
 		if (aIsCCIP && !bIsCCIP)
 			return -1; // CCIP immer zuerst
@@ -1023,7 +1023,7 @@ class HMD_Symbology : Managed
 
 	//------------------------------------------------------------------------------------------------
 	//! Applies target icon texture/quad when provided, or keeps standard geometric symbol rendering
-	protected void ApplyTargetSymbolVisual(notnull ImageWidget symbol, notnull HMD_Target target, notnull Color fallbackColor, float defaultRotation)
+	protected void ApplyTargetSymbolVisual(notnull ImageWidget symbol, notnull CSWG_HMD_Target target, notnull Color fallbackColor, float defaultRotation)
 	{
 		if (target.HasIconTexture())
 		{

@@ -4,12 +4,12 @@ Author: Roman Alexander "Trojan" Löwe
 */
 
 // Helper class for fuel calculation to display remaining flight time on current fuel consumption
-class HMD_FuelComputer : Managed
+class CSWG_HMD_FuelComputer : Managed
 {
 	protected float m_fLastFuelState;
 
 	//------------------------------------------------------------------------------------------------
-	void HMD_FuelComputer(notnull IEntity vehicle)
+	void CSWG_HMD_FuelComputer(notnull IEntity vehicle)
 	{
 		FuelManagerComponent fuelComp = FuelManagerComponent.Cast(vehicle.FindComponent(FuelManagerComponent));
 		if (fuelComp)

@@ -3,7 +3,7 @@ Helmet Mounted Display Mod for the Combined Special Warfare Group
 Author: Roman Alexander "Trojan" Löwe
 */
 
-class HMD_BallisticProfile : Managed
+class CSWG_HMD_BallisticProfile : Managed
 {
 	bool isRocket;
 	float initSpeed;
@@ -18,9 +18,9 @@ class HMD_BallisticProfile : Managed
 	float gravity = 9.81;
 
 	//------------------------------------------------------------------------------------------------
-	HMD_BallisticProfile CreateScaledCopy(float speedCoef)
+	CSWG_HMD_BallisticProfile CreateScaledCopy(float speedCoef)
 	{
-		HMD_BallisticProfile copy = new HMD_BallisticProfile();
+		CSWG_HMD_BallisticProfile copy = new CSWG_HMD_BallisticProfile();
 		copy.isRocket = isRocket;
 		copy.initSpeed = initSpeed * speedCoef;
 		copy.parentSpeedMultiplier = parentSpeedMultiplier;
@@ -36,7 +36,7 @@ class HMD_BallisticProfile : Managed
 	}
 }
 
-class HMD_CCIP_Provider : HMD_TargetProvider
+class CSWG_HMD_CCIP_Provider : CSWG_CSWG_HMD_TargetProvider
 {
 	protected static const string SOURCE = "CCIP";
 	protected static const string SOURCE_DOT = "CCIP_DOT";
@@ -45,10 +45,10 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 	protected static const ResourceName CCIP_DOT_TEXTURE = "{E23427CAC80DA8B7}UI/Textures/Icons/icons_mapMarkersUI.imageset";
 	protected static const string CCIP_DOT_QUAD = "dot";
 	protected static int s_iNextLogMs;
-	protected ref map<string, ref HMD_BallisticProfile> m_mProfileCache = new map<string, ref HMD_BallisticProfile>();
+	protected ref map<string, ref CSWG_HMD_BallisticProfile> m_mProfileCache = new map<string, ref CSWG_HMD_BallisticProfile>();
 
 	//------------------------------------------------------------------------------------------------
-	override void GetTargets(notnull IEntity vehicle, notnull array<ref HMD_Target> outTargets)
+	override void GetTargets(notnull IEntity vehicle, notnull array<ref CSWG_HMD_Target> outTargets)
 	{
 		BaseWorld world = vehicle.GetWorld();
 		array<BaseWeaponComponent> activeWeapons = {};
@@ -89,16 +89,16 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 			if (!GetMuzzleWorldMatrix(wpn, muzzle, mat))
 				continue;
 
-			HMD_BallisticProfile profile = ResolveBallisticProfile(wpn, muzzle);
+			CSWG_HMD_BallisticProfile profile = ResolveBallisticProfile(wpn, muzzle);
 			vector impactPos;
 			if (!ComputeBallisticImpact(world, vehicle, mat[3], mat[2], profile, impactPos))
 				continue;
 
 			// 1. Original CCIP marker (blinking, with label)
-			HMD_Target ccipTarget = new HMD_Target();
+			CSWG_HMD_Target ccipTarget = new CSWG_HMD_Target();
 			ccipTarget.vectorPosition = impactPos;
 			ccipTarget.targetSource = SOURCE;
-			ccipTarget.targetKind = HMD_ETargetKind.CCIP;
+			ccipTarget.targetKind = CSWG_HMD_ETargetKind.CCIP;
 			ccipTarget.codeMatched = true;
 			ccipTarget.isPrimary = false;
 			ccipTarget.labelName = label;
@@ -108,10 +108,10 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 			outTargets.Insert(ccipTarget);
 
 			// 2. Static red dot marker (non-blinking, no label)
-			HMD_Target ccipDot = new HMD_Target();
+			CSWG_HMD_Target ccipDot = new CSWG_HMD_Target();
 			ccipDot.vectorPosition = impactPos;
 			ccipDot.targetSource = SOURCE_DOT;
-			ccipDot.targetKind = HMD_ETargetKind.CCIP;
+			ccipDot.targetKind = CSWG_HMD_ETargetKind.CCIP;
 			ccipDot.codeMatched = false;
 			ccipDot.isPrimary = false;
 			ccipDot.labelName = "";
@@ -151,7 +151,7 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 			}
 		}
 	}
-
+	
 	//------------------------------------------------------------------------------------------------
 	protected void FindActiveHelicopterWeapons(notnull IEntity vehicle, notnull array<BaseWeaponComponent> outWeapons, notnull array<WeaponSlotComponent> outSlots)
 	{
@@ -349,7 +349,7 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected HMD_BallisticProfile ResolveBallisticProfile(notnull BaseWeaponComponent wpn, notnull BaseMuzzleComponent muzzle)
+	protected CSWG_HMD_BallisticProfile ResolveBallisticProfile(notnull BaseWeaponComponent wpn, notnull BaseMuzzleComponent muzzle)
 	{
 		float speedCoef = muzzle.GetBulletInitSpeedCoef();
 		if (speedCoef <= 0)
@@ -358,11 +358,11 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 		string resPath = ResolveAmmoResourcePath(muzzle);
 		bool rocket = IsRocketMuzzle(muzzle, resPath);
 
-		HMD_BallisticProfile cached;
+		CSWG_HMD_BallisticProfile cached;
 		if (!resPath.IsEmpty() && m_mProfileCache.Find(resPath, cached))
 			return cached.CreateScaledCopy(speedCoef);
 
-		HMD_BallisticProfile baseProfile = new HMD_BallisticProfile();
+		CSWG_HMD_BallisticProfile baseProfile = new CSWG_HMD_BallisticProfile();
 		baseProfile.isRocket = rocket;
 		if (!rocket)
 			baseProfile.initSpeed = 880.0;
@@ -377,7 +377,7 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void ExtractProfileFromResource(string resPath, notnull HMD_BallisticProfile outProfile, int depth = 0)
+	protected void ExtractProfileFromResource(string resPath, notnull CSWG_HMD_BallisticProfile outProfile, int depth = 0)
 	{
 		if (depth > 3 || resPath.IsEmpty())
 			return;
@@ -454,7 +454,7 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void ScanSubResources(notnull BaseContainer container, notnull HMD_BallisticProfile outProfile, int depth)
+	protected void ScanSubResources(notnull BaseContainer container, notnull CSWG_HMD_BallisticProfile outProfile, int depth)
 	{
 		if (depth > 3)
 			return;
@@ -494,7 +494,7 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected bool ComputeBallisticImpact(notnull BaseWorld world, IEntity vehicle, vector startPos, vector muzzleDir, notnull HMD_BallisticProfile profile, out vector outImpactPos)
+	protected bool ComputeBallisticImpact(notnull BaseWorld world, IEntity vehicle, vector startPos, vector muzzleDir, notnull CSWG_HMD_BallisticProfile profile, out vector outImpactPos)
 	{
 		outImpactPos = vector.Zero;
 
@@ -581,6 +581,6 @@ modded class SCR_PlayerController
 	override protected void OnInit(IEntity owner)
 	{
 		super.OnInit(owner);
-		HMD_TargetRegistry.Register(new HMD_CCIP_Provider());
+		CSWG_HMD_TargetRegistry.Register(new CSWG_HMD_CCIP_Provider());
 	}
 }

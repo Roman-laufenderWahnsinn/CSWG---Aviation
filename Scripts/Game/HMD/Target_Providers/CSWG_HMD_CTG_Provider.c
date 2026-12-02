@@ -5,7 +5,7 @@ This is on adjusted version form the original "HDTS_CTGCompat" Mod on stem works
 https://reforger.armaplatform.com/workshop/73A1C04D5E2B9F18-HDTS_CTGCompat
 
 */
-class HMD_CTG_Provider : HMD_TargetProvider{
+class CSWG_HMD_CTG_Provider : CSWG_CSWG_HMD_TargetProvider{
 	protected static const string SOURCE = "CTG";
 	//! Graphics further away than this are not reported at all (the display declutters nearer still)
 	protected static const float MAX_RANGE_M = 15000;
@@ -25,7 +25,7 @@ class HMD_CTG_Provider : HMD_TargetProvider{
 	protected static ref Color s_ColorUnknown = Color.FromInt(0xFFDEB300);
 
 	//------------------------------------------------------------------------------------------------
-	override void GetTargets(notnull IEntity vehicle, notnull array<ref HMD_Target> outTargets){
+	override void GetTargets(notnull IEntity vehicle, notnull array<ref CSWG_HMD_Target> outTargets){
 		SCR_PlayerController controller = SCR_PlayerController.Cast(GetGame().GetPlayerController());
 		BaseWorld world = vehicle.GetWorld();
 		if (!controller || !world)
@@ -64,7 +64,7 @@ class HMD_CTG_Provider : HMD_TargetProvider{
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void AddGraphic(notnull BaseWorld world, vector ownPos, notnull CTG_GraphicBody body, notnull array<ref HMD_Target> outTargets)	{
+	protected void AddGraphic(notnull BaseWorld world, vector ownPos, notnull CTG_GraphicBody body, notnull array<ref CSWG_HMD_Target> outTargets)	{
 		if (!body.Points || body.Points.IsEmpty())
 			return;
 
@@ -98,14 +98,14 @@ class HMD_CTG_Provider : HMD_TargetProvider{
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void AddPoint(notnull BaseWorld world, vector ownPos, vector point, string label, Color color, notnull array<ref HMD_Target> outTargets){
+	protected void AddPoint(notnull BaseWorld world, vector ownPos, vector point, string label, Color color, notnull array<ref CSWG_HMD_Target> outTargets){
 		float dx = point[0] - ownPos[0];
 		float dz = point[2] - ownPos[2];
 		if (dx * dx + dz * dz > MAX_RANGE_M * MAX_RANGE_M)
 			return;
 
-		HMD_Target target = new HMD_Target();
-		target.targetKind = HMD_ETargetKind.MARKER;
+		CSWG_HMD_Target target = new CSWG_HMD_Target();
+		target.targetKind = CSWG_HMD_ETargetKind.MARKER;
 		target.vectorPosition = Vector(point[0], world.GetSurfaceY(point[0], point[2]), point[2]);
 		target.targetSource = SOURCE;
 		target.labelName = label;
@@ -270,6 +270,6 @@ class HMD_CTG_Provider : HMD_TargetProvider{
 modded class SCR_PlayerController{
 	override protected void OnInit(IEntity owner){
 		super.OnInit(owner);
-		HMD_TargetRegistry.Register(new HMD_CTG_Provider());
+		CSWG_HMD_TargetRegistry.Register(new CSWG_HMD_CTG_Provider());
 	}
 }

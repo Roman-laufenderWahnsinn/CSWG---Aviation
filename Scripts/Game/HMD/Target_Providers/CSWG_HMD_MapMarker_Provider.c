@@ -3,16 +3,16 @@ Helmet Mounted Display Mod for the Combined Special Warfare Group
 Author: Roman Alexander "Trojan" Löwe
 */
 
-class HMD_MapMarker_Provider : HMD_TargetProvider{
+class CSWG_HMD_MapMarker_Provider : CSWG_CSWG_HMD_TargetProvider{
 	protected static const string SOURCE = "MAP";
 	protected static const float MAX_RANGE_M = 15000;
 	protected static int s_iNextLogMs;
 	
-	protected ref array<ref HMD_Target> m_aCachedTargets = {};
+	protected ref array<ref CSWG_HMD_Target> m_aCachedTargets = {};
 	protected bool m_bHadMarkersBefore = false;
 
 	//------------------------------------------------------------------------------------------------
-	override void GetTargets(notnull IEntity vehicle, notnull array<ref HMD_Target> outTargets){
+	override void GetTargets(notnull IEntity vehicle, notnull array<ref CSWG_HMD_Target> outTargets){
 		BaseWorld world = vehicle.GetWorld();
 		if (!world)
 			return;
@@ -56,7 +56,7 @@ class HMD_MapMarker_Provider : HMD_TargetProvider{
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void CollectMarkerList(notnull BaseWorld world, SCR_MapMarkerConfig markerCfg, notnull array<SCR_MapMarkerBase> markers, int localFactionId, vector ownPos, float maxRangeSq, notnull array<ref HMD_Target> outTargets){
+	protected void CollectMarkerList(notnull BaseWorld world, SCR_MapMarkerConfig markerCfg, notnull array<SCR_MapMarkerBase> markers, int localFactionId, vector ownPos, float maxRangeSq, notnull array<ref CSWG_HMD_Target> outTargets){
 		foreach (SCR_MapMarkerBase marker : markers){
 			if (!marker)
 				continue;
@@ -78,8 +78,8 @@ class HMD_MapMarker_Provider : HMD_TargetProvider{
 				label = "MRK";
 			label.ToUpper();
 
-			HMD_Target target = new HMD_Target();
-			target.targetKind = HMD_ETargetKind.MARKER;
+			CSWG_HMD_Target target = new CSWG_HMD_Target();
+			target.targetKind = CSWG_HMD_ETargetKind.MARKER;
 			target.vectorPosition = Vector(worldX, world.GetSurfaceY(worldX, worldZ), worldZ);
 			target.targetSource = SOURCE;
 			target.labelName = label;
@@ -92,7 +92,7 @@ class HMD_MapMarker_Provider : HMD_TargetProvider{
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void ResolveMarkerVisuals(SCR_MapMarkerConfig markerCfg, notnull SCR_MapMarkerBase marker, notnull HMD_Target target){
+	protected void ResolveMarkerVisuals(SCR_MapMarkerConfig markerCfg, notnull SCR_MapMarkerBase marker, notnull CSWG_HMD_Target target){
 		if (!markerCfg)
 			return;
 
@@ -133,6 +133,6 @@ class HMD_MapMarker_Provider : HMD_TargetProvider{
 modded class SCR_PlayerController{
 	override protected void OnInit(IEntity owner){
 		super.OnInit(owner);
-		HMD_TargetRegistry.Register(new HMD_MapMarker_Provider());
+		CSWG_HMD_TargetRegistry.Register(new CSWG_HMD_MapMarker_Provider());
 	}
 }
