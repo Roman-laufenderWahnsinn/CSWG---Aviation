@@ -46,7 +46,6 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 	protected static const string CCIP_DOT_QUAD = "dot";
 	protected static int s_iNextLogMs;
 	protected ref map<string, ref HMD_BallisticProfile> m_mProfileCache = new map<string, ref HMD_BallisticProfile>();
-	protected ref set<string> m_sInspectedResources = new set<string>();
 
 	//------------------------------------------------------------------------------------------------
 	override void GetTargets(notnull IEntity vehicle, notnull array<ref HMD_Target> outTargets)
@@ -101,7 +100,7 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 			ccipTarget.targetSource = SOURCE;
 			ccipTarget.targetKind = HMD_ETargetKind.CCIP;
 			ccipTarget.codeMatched = true;
-			ccipTarget.isPrimary = (targetCount == 0);
+			ccipTarget.isPrimary = false;
 			ccipTarget.labelName = label;
 			ccipTarget.iconTexture = CCIP_ICON_TEXTURE;
 			ccipTarget.iconQuad = CCIP_ICON_QUAD;
@@ -131,7 +130,25 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 			s_iNextLogMs = now + 5000;
 			Print(string.Format("[CSWG_HMD_CCIP] count=%1 active=%2 targets=%3",
 				activeWeapons.Count(), summary, targetCount), LogLevel.NORMAL);
-			LogActiveWeaponsBallistics(activeWeapons, activeSlots);
+			for (int i = 0; i < activeWeapons.Count(); i++)
+			{
+				BaseWeaponComponent wpn = activeWeapons[i];
+				if (!wpn)
+					continue;
+
+				WeaponSlotComponent slot;
+				int slotIdx = -1;
+				string slotType = "<no slot>";
+				if (i < activeSlots.Count() && activeSlots[i])
+				{
+					slot = activeSlots[i];
+					slotIdx = slot.GetWeaponSlotIndex();
+					slotType = slot.GetWeaponSlotType();
+				}
+
+				string wpnName = ResolveWeaponLabel(wpn, slot);
+				Print(string.Format("[CSWG_HMD_CCIP] Slot: %1 (%2) - %3", slotIdx, slotType, wpnName), LogLevel.NORMAL);
+			}
 		}
 	}
 
@@ -157,13 +174,10 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 			int rawIdx = selectedIndices[s];
 			int mappedIdx = rawIdx;
 
-			// SOAR_Black_DAP1 meldet innere Waffenstationen als 0/1 statt Slot-Index 4/5
-			if (vehName == "SOAR_Black_DAP1")
+			// The Black Hawk DAPs need a shift in weapon stations
+			if (vehName.Contains("DAP"))
 			{
-				if (rawIdx == 0)
-					mappedIdx = 4;
-				else if (rawIdx == 1)
-					mappedIdx = 5;
+				mappedIdx = rawIdx+2;
 			}
 
 			if (!effectiveIndices.Contains(mappedIdx))
@@ -300,122 +314,6 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 	}
 
 	//------------------------------------------------------------------------------------------------
-	protected void LogActiveWeaponsBallistics(notnull array<BaseWeaponComponent> activeWeapons, notnull array<WeaponSlotComponent> activeSlots)
-	{
-		for (int i = 0; i < activeWeapons.Count(); i++)
-		{
-			BaseWeaponComponent wpn = activeWeapons[i];
-			if (!wpn)
-				continue;
-
-			WeaponSlotComponent slot;
-			int slotIdx = -1;
-			if (i < activeSlots.Count() && activeSlots[i])
-			{
-				slot = activeSlots[i];
-				slotIdx = slot.GetWeaponSlotIndex();
-			}
-
-			BaseMuzzleComponent muzzle = wpn.GetCurrentMuzzle();
-			string muzzleInfo = "<no muzzle>";
-			string projName = "<none>";
-			string muzzleType = "<none>";
-			string fireModeType = "<none>";
-			string ownerPrefab = "<none>";
-			float speedCoef = 1.0;
-			vector pos = vector.Zero;
-			vector dir = vector.Forward;
-
-			IEntity wpnOwner = wpn.GetOwner();
-			if (wpnOwner && wpnOwner.GetPrefabData())
-				ownerPrefab = wpnOwner.GetPrefabData().GetPrefabName();
-
-			if (muzzle)
-			{
-				muzzleType = muzzle.Type().ToString();
-				speedCoef = muzzle.GetBulletInitSpeedCoef();
-				muzzleInfo = string.Format("ammo=%1/%2 coef=%3", muzzle.GetAmmoCount(), muzzle.GetMaxAmmoCount(), speedCoef);
-				projName = ResolveAmmoResourcePath(muzzle);
-
-				BaseFireMode fm = muzzle.GetCurrentFireMode();
-				if (fm)
-					fireModeType = fm.Type().ToString();
-
-				vector mat[4];
-				if (GetMuzzleWorldMatrix(wpn, muzzle, mat))
-				{
-					pos = mat[3];
-					dir = mat[2];
-				}
-			}
-
-			Print(string.Format("[CSWG_HMD_CCIP][ball] s%1 %2 wpnType=%3 muzzleType=%4 fmType=%5 pos=%6 dir=%7",
-				slotIdx, muzzleInfo, wpn.Type().ToString(), muzzleType, fireModeType, pos, dir), LogLevel.NORMAL);
-
-			Print(string.Format("[CSWG_HMD_CCIP][res] s%1 ownerPrefab='%2' ammoRes='%3'",
-				slotIdx, ownerPrefab, projName), LogLevel.NORMAL);
-
-			InspectResourceOnce(slotIdx, "owner", ownerPrefab);
-			InspectResourceOnce(slotIdx, "ammo", projName);
-
-			if (muzzle)
-			{
-				HMD_BallisticProfile p = ResolveBallisticProfile(wpn, muzzle);
-				string partA = string.Format("[CSWG_HMD_CCIP][prof] s%1 rocket=%2 v0=%3 parentMult=%4 tInit=%5 tBurn=%6",
-					slotIdx, p.isRocket, p.initSpeed, p.parentSpeedMultiplier, p.thrustInitTime, p.thrustTime);
-				string partB = string.Format(" thrust=%1 mass=%2 drag=%3 fwdFric=%4 distGrav=%5 g=%6",
-					p.thrustForce, p.mass, p.airDrag, p.forwardAirFriction, p.distanceEnableGravitation, p.gravity);
-				Print(partA + partB, LogLevel.NORMAL);
-			}
-		}
-	}
-
-	//------------------------------------------------------------------------------------------------
-	protected void InspectResourceOnce(int slotIdx, string tag, string resPath)
-	{
-		if (resPath.IsEmpty() || m_sInspectedResources.Contains(resPath))
-			return;
-
-		m_sInspectedResources.Insert(resPath);
-
-		Resource holder = Resource.Load(resPath);
-		if (!holder || !holder.IsValid())
-		{
-			Print(string.Format("[CSWG_HMD_CCIP][inspect] s%1 %2 invalid resource '%3'", slotIdx, tag, resPath), LogLevel.NORMAL);
-			return;
-		}
-
-		BaseResourceObject resObj = holder.GetResource();
-		if (!resObj)
-			return;
-
-		IEntitySource src = resObj.ToEntitySource();
-		if (!src)
-		{
-			Print(string.Format("[CSWG_HMD_CCIP][inspect] s%1 %2 path='%3' (no IEntitySource)", slotIdx, tag, resPath), LogLevel.NORMAL);
-			return;
-		}
-
-		string compList = "";
-		int compCount = src.GetComponentCount();
-		for (int c = 0; c < compCount; c++)
-		{
-			IEntityComponentSource compSrc = src.GetComponent(c);
-			if (!compSrc)
-				continue;
-
-			if (!compList.IsEmpty())
-				compList += ", ";
-
-			compList += compSrc.GetClassName();
-			InspectContainerVars(slotIdx, tag + ":" + compSrc.GetClassName(), compSrc);
-		}
-
-		Print(string.Format("[CSWG_HMD_CCIP][inspect] s%1 %2 class=%3 comps=[%4]",
-			slotIdx, tag, src.GetClassName(), compList), LogLevel.NORMAL);
-	}
-
-	//------------------------------------------------------------------------------------------------
 	protected void InspectContainerVars(int slotIdx, string scope, notnull BaseContainer container)
 	{
 		string allVars = "";
@@ -428,10 +326,6 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 			allVars += container.GetVarName(v);
 		}
 
-		if (!allVars.IsEmpty())
-		{
-			Print(string.Format("[CSWG_HMD_CCIP][vars] s%1 %2 -> %3", slotIdx, scope, allVars), LogLevel.NORMAL);
-		}
 	}
 
 	//------------------------------------------------------------------------------------------------
@@ -681,7 +575,6 @@ class HMD_CCIP_Provider : HMD_TargetProvider
 		return false;
 	}
 }
-
 //------------------------------------------------------------------------------------------------
 modded class SCR_PlayerController
 {
