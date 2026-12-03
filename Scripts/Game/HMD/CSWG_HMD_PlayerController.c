@@ -15,7 +15,7 @@ enum ECSWG_HMD_Mode
 
 modded class SCR_PlayerController
 {
-	protected static const string CSWG_HMD_CONTEXT = "CSWG_CSWG_HMD_CONTEXT";
+	protected static const string CSWG_HMD_CONTEXT = "CSWG_HMD_Context";
 	protected static const string HMD_ACTION_MENU = "CSWG_HMD_Menu";
 	protected static const string HMD_ACTION_NEXT = "CSWG_HMD_Next";
 	protected static const string HMD_ACTION_OPTION = "CSWG_HMD_Option";

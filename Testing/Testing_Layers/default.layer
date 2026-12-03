@@ -1,5 +1,5 @@
 SCR_MapEntity MapEntity : "{731564B66F91B107}Prefabs/World/Game/MapEntity.et" {
- coords 6120.51 157.665 6281.017
+ coords 4967.343 2.45 3871.286
  {
   CommentEntity {
    coords 0 1 0
@@ -14,7 +14,7 @@ SCR_MapEntity MapEntity : "{731564B66F91B107}Prefabs/World/Game/MapEntity.et" {
  }
 }
 SCR_AIWorld SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
- coords 6120.51 157.587 6280.017
+ coords 4967.343 2.372 3870.286
  {
   CommentEntity {
    coords 0 1 0
@@ -29,28 +29,11 @@ SCR_AIWorld SCR_AIWorld : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
  }
 }
 PerceptionManager PerceptionManager : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
- coords 6120.51 157.494 6279.017
+ coords 4967.343 2.279 3869.286
 }
 SCR_GameModeEditor GameMode_Editor_Full : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
- coords 6120.51 157.4 6278.017
+ coords 4967.343 2.185 3868.286
 }
-Vehicle SOAR_Black_DAP1 : "{6ACF5A00F1C00088}Prefabs/Vehicles/Helicopters/SOAR/Black/SOAR_Black_DAP.et" {
- coords 6068.877 157.927 6278.365
- angles -1.427 -59.928 -2.892
-}
-$grp GenericEntity : "{7FA7B446CC6200C7}Prefabs/Items/Equipment/Patches/Kagwerks_01.et" {
- {
-  coords 6111.92 157.609 6279.387
- }
- {
-  coords 6078.318 158.528 6296.808
- }
-}
-Vehicle MH6_Black_Bench1 : "{96757B0A8AC345BB}Prefabs/Vehicles/Helicopters/MH6/Black/MH6_Black_Bench.et" {
- coords 6108.68 157.699 6279.521
- angles 0 0 0
-}
-Vehicle MH6_Black_Armed1 : "{BF82F2731215F845}Prefabs/Vehicles/Helicopters/MH6/Black/MH6_Black_Armed.et" {
- coords 6077.139 158.624 6294.586
- angles 0.717 -60 -1.982
+GenericEntity : "{7D29F12541110003}Prefabs/DDG125Furnished.et" {
+ coords 4904.721 -0.204 3762.307
 }
