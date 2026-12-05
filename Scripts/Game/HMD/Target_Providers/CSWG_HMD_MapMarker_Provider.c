@@ -50,7 +50,7 @@ class CSWG_HMD_MapMarker_Provider : CSWG_CSWG_HMD_TargetProvider{
 
 		int now = System.GetTickCount();
 		if (now >= s_iNextLogMs){
-			s_iNextLogMs = now + 5000;
+			s_iNextLogMs = now + 15000;
 			Print(string.Format("[CSWG_HMD_MAP] static=%1 disabled=%2 reported=%3", staticCount, disabledCount, outTargets.Count() - before), LogLevel.NORMAL);
 		}
 	}

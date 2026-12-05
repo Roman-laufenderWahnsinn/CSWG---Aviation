@@ -29,7 +29,7 @@ class CSWG_HMD_ATAK_Provider : CSWG_CSWG_HMD_TargetProvider{
 
 		int now = System.GetTickCount();
 		if (now >= s_iNextLogMs){
-			s_iNextLogMs = now + 5000;
+			s_iNextLogMs = now + 15000;
 			GAZ_MarkerManagerComponent manager = GAZ_MarkerManagerComponent.GetInstance();
 			int hasManager = 0;
 			if (manager)

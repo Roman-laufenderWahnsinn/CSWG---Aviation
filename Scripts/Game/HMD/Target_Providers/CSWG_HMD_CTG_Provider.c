@@ -12,7 +12,7 @@ class CSWG_HMD_CTG_Provider : CSWG_CSWG_HMD_TargetProvider{
 	//! A line or route contributes at most this many vertices
 	protected static const int MAX_LINE_VERTICES = 8;
 	//! Status poll interval; the open map polls at a similar rate
-	protected static const int POLL_MS = 5000;
+	protected static const int POLL_MS = 15000;
 
 	protected bool m_bSyncRequested;
 	protected int m_iNextPollMs;

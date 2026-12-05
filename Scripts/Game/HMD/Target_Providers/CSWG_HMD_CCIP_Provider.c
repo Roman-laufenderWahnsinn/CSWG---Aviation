@@ -127,7 +127,7 @@ class CSWG_HMD_CCIP_Provider : CSWG_CSWG_HMD_TargetProvider
 		int now = System.GetTickCount();
 		if (now >= s_iNextLogMs)
 		{
-			s_iNextLogMs = now + 5000;
+			s_iNextLogMs = now + 15000;
 			Print(string.Format("[CSWG_HMD_CCIP] count=%1 active=%2 targets=%3",
 				activeWeapons.Count(), summary, targetCount), LogLevel.NORMAL);
 			for (int i = 0; i < activeWeapons.Count(); i++)
