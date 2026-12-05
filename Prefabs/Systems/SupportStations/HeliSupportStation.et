@@ -1,0 +1,43 @@
+GenericEntity {
+ ID "6B0AFD41B375E171"
+ components {
+  SCR_HealSupportStationComponent "{6B0AFD41B375DEC9}" {
+   m_eSupportStationPriority VERY_HIGH
+  }
+  SCR_ResourceComponent "{6B0AFD41B375DEDF}" {
+   m_aConsumers {
+    SCR_ResourceConsumerServicePoint "{5E4ECC5446B8E2D4}" : "{7A1873E287BD3800}Configs/Resources/Supplies/Consumers/Specific/Consumer_SupportStation.conf" {
+    }
+   }
+   m_aDisabledResourceTypes {
+    SUPPLIES
+   }
+  }
+  SCR_ServicePointComponent "{6B0AFD41B375DEDB}" {
+   m_eType HELIPAD
+  }
+  SCR_ShowHideInEditorComponent "{6B0AFD41B375DEE6}" {
+   m_eShowHideInEditor 9
+  }
+  SCR_SupportStationAreaMeshComponent "{6B0AFD41B375DEE4}" {
+   m_fHeight 7
+   m_vResolution 48
+   m_bStretchMaterial 1
+   m_Material "{0A8FAD171DB3DC49}Assets/Editor/VirtualArea/VirtualArea_01_Focused.emat"
+   m_bHideInWorkbench 1
+  }
+  RplComponent "{6B0AFD41B375DEE3}" {
+  }
+  Hierarchy "{6B0AFD41B375DEE1}" {
+  }
+  SCR_FuelSupportStationComponent "{6B0AFD41012DEA94}" {
+   m_fRange 15
+  }
+  SCR_RepairSupportStationComponent "{6B0AFD427D807FE7}" {
+   m_fRange 15
+  }
+  SCR_VehicleWeaponSupportStationComponent "{6B0AFD42502B9556}" {
+   m_fRange 15
+  }
+ }
+}

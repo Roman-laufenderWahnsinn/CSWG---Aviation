@@ -37,3 +37,6 @@ SCR_GameModeEditor GameMode_Editor_Full : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Ed
 GenericEntity : "{7D29F12541110003}Prefabs/DDG125Furnished.et" {
  coords 4904.721 -0.204 3762.307
 }
+Vehicle MH6_Black_Armed1 : "{BF82F2731215F845}Prefabs/Vehicles/Helicopters/MH6/Black/MH6_Black_Armed.et" {
+ coords 4764.888 13.575 3670.269
+}
